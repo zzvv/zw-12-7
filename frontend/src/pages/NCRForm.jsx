@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useQuality } from '../context/QualityContext'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Info } from 'lucide-react'
 
 const severities = ['轻微', '一般', '严重', '致命']
 const defectTypes = ['外观', '尺寸', '性能', '材质', '包装', '其他']
@@ -10,13 +10,31 @@ const dispositions = ['让步接收', '返工', '返修', '报废', '退货', '�
 
 export default function NCRForm() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { createNCR } = useQuality()
+  const prefillData = location.state
   const [form, setForm] = useState({
     ncrNo: '', inspectionId: '', productName: '', productCode: '', batchNo: '',
     problemDescription: '', severity: '一般', defectType: '外观', foundAt: '来料检验',
     rootCause: '', disposition: '待处理', dispositionReason: '', responsibleDept: '',
     reportedBy: '', reportedAt: ''
   })
+
+  useEffect(() => {
+    if (prefillData && prefillData.fromInspection) {
+      setForm(prev => ({
+        ...prev,
+        inspectionId: prefillData.inspectionId || '',
+        productName: prefillData.productName || '',
+        productCode: prefillData.productCode || '',
+        batchNo: prefillData.batchNo || '',
+        foundAt: prefillData.foundAt || prev.foundAt,
+        reportedBy: prefillData.inspector || '',
+        problemDescription: prefillData.problemDescription || '',
+        reportedAt: new Date().toISOString().split('T')[0]
+      }))
+    }
+  }, [prefillData])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -33,6 +51,17 @@ export default function NCRForm() {
         <button onClick={() => navigate(-1)} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100"><ArrowLeft size={20} /></button>
         <h1 className="text-2xl font-bold">新增不合格品报告 NCR</h1>
       </div>
+
+      {prefillData && prefillData.fromInspection && (
+        <div className="card bg-blue-50 border-blue-200 border">
+          <div className="flex items-center gap-3">
+            <Info className="text-blue-500" size={20} />
+            <div className="text-sm text-blue-700">
+              已从检验记录自动带入：产品名称、产品编号、批次号、发现环节、问题描述等信息，请核对并补充完整。
+            </div>
+          </div>
+        </div>
+      )}
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="card space-y-4">
           <h3 className="text-sm font-semibold text-gray-700">基本信息</h3>

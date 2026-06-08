@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Plus, Search, Filter } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Plus, Search } from 'lucide-react'
 import { useQuality } from '../context/QualityContext'
 import moment from 'moment'
 
@@ -8,6 +8,7 @@ const types = ['来料检验', '过程检验', '成品检验']
 const conclusions = ['合格', '不合格', '待定']
 
 export default function InspectionList() {
+  const navigate = useNavigate()
   const { inspections, loading, fetchInspections } = useQuality()
   const [filters, setFilters] = useState({ keyword: '', type: '', conclusion: '', startDate: '', endDate: '' })
 
@@ -60,7 +61,7 @@ export default function InspectionList() {
         <div className="space-y-3">
           {inspections.length === 0 && <div className="card text-center py-12 text-gray-400">暂无检验记录</div>}
           {inspections.map(ins => (
-            <div key={ins._id} className="card py-4 hover:shadow-md transition-shadow">
+            <div key={ins._id} onClick={() => navigate(`/inspections/${ins._id}`)} className="card py-4 hover:shadow-md transition-shadow cursor-pointer">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-mono text-gray-400">{ins.inspectionNo}</span>

@@ -4,6 +4,7 @@ import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import InspectionList from './pages/InspectionList'
 import InspectionForm from './pages/InspectionForm'
+import InspectionDetail from './pages/InspectionDetail'
 import NCRList from './pages/NCRList'
 import NCRForm from './pages/NCRForm'
 import CAPAList from './pages/CAPAList'
@@ -18,6 +19,7 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="inspections" element={<InspectionList />} />
           <Route path="inspections/new" element={<InspectionForm />} />
+          <Route path="inspections/:id" element={<InspectionDetail />} />
           <Route path="ncr" element={<NCRList />} />
           <Route path="ncr/new" element={<NCRForm />} />
           <Route path="capa" element={<CAPAList />} />
